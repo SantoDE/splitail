@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: splitail
+  namespace: splitail
+spec:
+  type: ClusterIP
+  selector:
+    app: splitail
+  ports:
+    - name: grpc
+      port: 5053
+      targetPort: grpc
+      protocol: TCP

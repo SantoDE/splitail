@@ -1,0 +1,39 @@
+namespace: tailscale
+
+tailscale:
+  # API key auth (optional, takes precedence over OAuth)
+  apiKey: ""
+  # OAuth secret — defaults to the Tailscale operator secret
+  oauthSecret:
+    name: operator-oauth
+    namespace: tailscale
+  # Name of the Tailscale device to use as split DNS nameserver
+  coreDNSDevice: coredns
+
+splitail:
+  image:
+    repository: docker.io/santode/splitail
+    tag: latest
+    pullPolicy: Always
+  listen: ":5053"
+  logLevel: "error"
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 64Mi
+
+coredns:
+  image:
+    repository: coredns/coredns
+    tag: "1.12.1"
+    pullPolicy: IfNotPresent
+  # Port CoreDNS listens on inside the pod
+  port: 53
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 64Mi

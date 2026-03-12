@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: splitail
+  namespace: splitail
+  labels:
+    app: splitail
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: splitail
+  template:
+    metadata:
+      labels:
+        app: splitail
+    spec:
+      serviceAccountName: splitail
+      containers:
+        - name: splitail
+          image: ghcr.io/santode/splitail
+          args:
+            - --listen=:5053
+          ports:
+            - name: grpc
+              containerPort: 5053
+              protocol: TCP

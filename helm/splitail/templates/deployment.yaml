@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: splitail
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: splitail
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: splitail
+  template:
+    metadata:
+      labels:
+        app: splitail
+    spec:
+      serviceAccountName: splitail
+      containers:
+        - name: splitail
+          image: "{{ .Values.splitail.image.repository }}:{{ .Values.splitail.image.tag }}"
+          imagePullPolicy: {{ .Values.splitail.image.pullPolicy }}
+          args:
+            - --listen={{ .Values.splitail.listen }}
+            - --coredns-device={{ .Values.tailscale.coreDNSDevice }}
+            - --log-level={{ .Values.splitail.logLevel }}
+            {{- if .Values.tailscale.apiKey }}
+            - --tailscale-api-key={{ .Values.tailscale.apiKey }}
+            {{- else }}
+            - --tailscale-oauth-secret={{ .Values.tailscale.oauthSecret.name }}
+            - --tailscale-oauth-secret-namespace={{ .Values.tailscale.oauthSecret.namespace }}
+            {{- end }}
+          env:
+            - name: GOMAXPROCS
+              value: "1"
+          ports:
+            - name: grpc
+              containerPort: 5053
+              protocol: TCP
+          resources: {{ toYaml .Values.splitail.resources | nindent 12 }}
+
+        - name: coredns
+          image: "{{ .Values.coredns.image.repository }}:{{ .Values.coredns.image.tag }}"
+          imagePullPolicy: {{ .Values.coredns.image.pullPolicy }}
+          args:
+            - -conf
+            - /etc/coredns/Corefile
+          env:
+            - name: GOMAXPROCS
+              value: "1"
+          ports:
+            - name: dns-udp
+              containerPort: {{ .Values.coredns.port }}
+              protocol: UDP
+            - name: dns-tcp
+              containerPort: {{ .Values.coredns.port }}
+              protocol: TCP
+          volumeMounts:
+            - name: corefile
+              mountPath: /etc/coredns
+              readOnly: true
+          resources: {{ toYaml .Values.coredns.resources | nindent 12 }}
+      volumes:
+        - name: corefile
+          configMap:
+            name: splitail-corefile

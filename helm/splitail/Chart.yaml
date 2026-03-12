@@ -1,0 +1,6 @@
+apiVersion: v2
+name: splitail
+description: Kubernetes DNS service that syncs Ingress/HTTPRoute hostnames to Tailscale Split DNS
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

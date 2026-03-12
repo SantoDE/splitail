@@ -1,0 +1,16 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: test-gateway
+  namespace: default
+spec:
+  gatewayClassName: tailscale
+  listeners:
+    - name: https
+      port: 443
+      protocol: HTTPS
+  addresses:
+    - type: IPAddress
+      value: "100.64.0.1"
+    - type: IPAddress
+      value: "fd7a:115c:a1e0::1"
